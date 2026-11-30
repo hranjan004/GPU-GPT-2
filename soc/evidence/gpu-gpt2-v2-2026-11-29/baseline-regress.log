@@ -1,0 +1,9 @@
+MMIO 1 lanes: 40 oracle cases and fault/reset tests PASS
+MMIO 2 lanes: 40 oracle cases and fault/reset tests PASS
+MMIO 4 lanes: 40 oracle cases and fault/reset tests PASS
+MMIO 8 lanes: 40 oracle cases and fault/reset tests PASS
+CPU+firmware 1 lanes: 15 workloads PASS; 35187 cycles
+CPU+firmware 2 lanes: 15 workloads PASS; 34277 cycles
+CPU+firmware 4 lanes: 15 workloads PASS; 33913 cycles
+CPU+firmware 8 lanes: 15 workloads PASS; 33679 cycles
+EXIT 0

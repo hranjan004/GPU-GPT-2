@@ -1,0 +1,1 @@
+{"float": {"top1": 0.4016875, "top3": 0.602625, "top1_known_target": 0.39090160559901194, "top3_known_target": 0.5834019486757239}, "int8": {"top1": 0.401, "top3": 0.6013125, "top1_known_target": 0.39169068203650337, "top3_known_target": 0.584774255523535}, "int8_vs_float_same_top1": 0.92790625, "int8_vs_float_same_top3_set": 0.79928125, "export_weight_bytes": 94080, "s_head": 5}

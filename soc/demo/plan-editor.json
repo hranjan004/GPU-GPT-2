@@ -1,0 +1,423 @@
+[
+{
+"seg": "01-predictive-typing",
+"word": "hi"
+},
+{
+"seg": "01-predictive-typing",
+"word": ","
+},
+{
+"seg": "01-predictive-typing",
+"word": "how"
+},
+{
+"seg": "01-predictive-typing",
+"word": "are"
+},
+{
+"seg": "01-predictive-typing",
+"word": "you"
+},
+{
+"seg": "01-predictive-typing",
+"word": "?"
+},
+{
+"seg": "01-predictive-typing",
+"word": "i"
+},
+{
+"seg": "01-predictive-typing",
+"word": "am"
+},
+{
+"seg": "01-predictive-typing",
+"word": "good"
+},
+{
+"seg": "01-predictive-typing",
+"word": ","
+},
+{
+"seg": "01-predictive-typing",
+"word": "thanks"
+},
+{
+"seg": "01-predictive-typing",
+"word": "."
+},
+{
+"seg": "01-predictive-typing",
+"hold": 2.0
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "L",
+"cap": "joystick right to W"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "X",
+"cap": "joystick click: type w"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "J",
+"cap": "joystick down"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "L",
+"cap": "joystick right"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "L",
+"cap": "joystick right"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "L",
+"cap": "joystick right"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "L",
+"cap": "joystick right to H"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "X",
+"cap": "joystick click: type h"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "K",
+"cap": "joystick up"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "K",
+"cap": "joystick up to the suggestion bar"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "X",
+"cap": "joystick click: pick the suggestion"
+},
+{
+"seg": "02-joystick-keyboard",
+"hold": 1.0
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "J",
+"cap": "joystick down back to the keyboard"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "J",
+"cap": "joystick down"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "J",
+"cap": "joystick down"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "J",
+"cap": "joystick down to the bottom row"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "L",
+"cap": "joystick right to DEL"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "X",
+"cap": "joystick click on DEL: delete last word"
+},
+{
+"seg": "02-joystick-keyboard",
+"hold": 1.0
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "K",
+"cap": "joystick up"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "K",
+"cap": "joystick up"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "K",
+"cap": "joystick up"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "K",
+"cap": "joystick up to the suggestion bar"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "X",
+"cap": "joystick click: pick a word again"
+},
+{
+"seg": "02-joystick-keyboard",
+"hold": 1.0
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "J",
+"cap": "joystick down"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "J",
+"cap": "joystick down to the z row"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "L",
+"cap": "joystick right"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "L",
+"cap": "joystick right"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "L",
+"cap": "joystick right"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "L",
+"cap": "joystick right"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "L",
+"cap": "joystick right"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "L",
+"cap": "joystick right"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "L",
+"cap": "joystick right"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "L",
+"cap": "joystick right"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "L",
+"cap": "joystick right to ?"
+},
+{
+"seg": "02-joystick-keyboard",
+"key": "X",
+"cap": "joystick click on ?: type ?"
+},
+{
+"seg": "02-joystick-keyboard",
+"hold": 1.5
+},
+{
+"seg": "03-backspace-and-unknown-words",
+"key": "~",
+"cap": "JSTK2 trigger: backspace (deletes \"?\")"
+},
+{
+"seg": "03-backspace-and-unknown-words",
+"hold": 1.0
+},
+{
+"seg": "03-backspace-and-unknown-words",
+"key": "z",
+"cap": "type \"z\" (not a vocabulary word)"
+},
+{
+"seg": "03-backspace-and-unknown-words",
+"key": "o",
+"cap": "type \"o\" (not a vocabulary word)"
+},
+{
+"seg": "03-backspace-and-unknown-words",
+"key": "r",
+"cap": "type \"r\" (not a vocabulary word)"
+},
+{
+"seg": "03-backspace-and-unknown-words",
+"key": "k",
+"cap": "type \"k\" (not a vocabulary word)"
+},
+{
+"seg": "03-backspace-and-unknown-words",
+"key": "~",
+"cap": "JSTK2 trigger: backspace one letter"
+},
+{
+"seg": "03-backspace-and-unknown-words",
+"key": "k",
+"cap": "type \"k\""
+},
+{
+"seg": "03-backspace-and-unknown-words",
+"hold": 0.8
+},
+{
+"seg": "03-backspace-and-unknown-words",
+"key": " ",
+"cap": "SPACE: keep \"zork\" as typed (<unk>)"
+},
+{
+"seg": "03-backspace-and-unknown-words",
+"hold": 1.2
+},
+{
+"seg": "03-backspace-and-unknown-words",
+"key": "~",
+"cap": "JSTK2 trigger: delete word, KV rollback"
+},
+{
+"seg": "03-backspace-and-unknown-words",
+"hold": 1.2
+},
+{
+"seg": "03-backspace-and-unknown-words",
+"key": "~",
+"cap": "JSTK2 trigger: delete another word"
+},
+{
+"seg": "03-backspace-and-unknown-words",
+"hold": 1.2
+},
+{
+"seg": "04-long-conversation-rewindow",
+"word": "what"
+},
+{
+"seg": "04-long-conversation-rewindow",
+"word": "are"
+},
+{
+"seg": "04-long-conversation-rewindow",
+"word": "you"
+},
+{
+"seg": "04-long-conversation-rewindow",
+"word": "doing"
+},
+{
+"seg": "04-long-conversation-rewindow",
+"word": "today"
+},
+{
+"seg": "04-long-conversation-rewindow",
+"word": "?"
+},
+{
+"seg": "04-long-conversation-rewindow",
+"word": "i"
+},
+{
+"seg": "04-long-conversation-rewindow",
+"word": "want"
+},
+{
+"seg": "04-long-conversation-rewindow",
+"word": "to"
+},
+{
+"seg": "04-long-conversation-rewindow",
+"word": "go"
+},
+{
+"seg": "04-long-conversation-rewindow",
+"word": "to"
+},
+{
+"seg": "04-long-conversation-rewindow",
+"word": "the"
+},
+{
+"seg": "04-long-conversation-rewindow",
+"word": "park"
+},
+{
+"seg": "04-long-conversation-rewindow",
+"word": "with"
+},
+{
+"seg": "04-long-conversation-rewindow",
+"word": "my"
+},
+{
+"seg": "04-long-conversation-rewindow",
+"word": "friend"
+},
+{
+"seg": "04-long-conversation-rewindow",
+"word": "."
+},
+{
+"seg": "04-long-conversation-rewindow",
+"word": "do"
+},
+{
+"seg": "04-long-conversation-rewindow",
+"word": "you"
+},
+{
+"seg": "04-long-conversation-rewindow",
+"word": "want"
+},
+{
+"seg": "04-long-conversation-rewindow",
+"word": "to"
+},
+{
+"seg": "04-long-conversation-rewindow",
+"word": "come"
+},
+{
+"seg": "04-long-conversation-rewindow",
+"word": "with"
+},
+{
+"seg": "04-long-conversation-rewindow",
+"word": "us"
+},
+{
+"seg": "04-long-conversation-rewindow",
+"word": "?"
+},
+{
+"seg": "04-long-conversation-rewindow",
+"hold": 1.5
+},
+{
+"seg": "04-long-conversation-rewindow",
+"key": "Z",
+"cap": "CLEAR: start a new text"
+},
+{
+"seg": "04-long-conversation-rewindow",
+"hold": 2.0
+}
+]

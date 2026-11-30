@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""GPU GPT-2 v2: INT4 quantization + bit-exact integer reference + C export (packed for the MATVEC engine).
+
+Integer specification = quantize_word.py (v1, INT8) with these changes:
+  scales    : per-row M = M16 << msh (M16 uint16, one msh per matrix), bias int16 (both 2 B instead of 4 B)
+  weights   : every matrix (qkv, proj, fc, fc2 and the tied embedding/head E) is signed INT4 in
+              [-7,7] with a per-row scale s = max|row| / 7 (QAT in train_word2.py uses the same rule).
+  packing   : row-major, 8 weights per uint32, nibble l of word t = W[r][8t+l] (accel_mv.v layout).
+  embedding : ME[v] = MEm[v] << ME_SHIFT (MEm <= 32767); h = ((E[t]*ME[t] + 2^15) >> 16) + wpe[pos]
+  head      : logit[v] = acc[v] * MEm[v]  (one int32 multiply; the common factor 2^(ME_SHIFT+s_head) is
+              dropped because suggestions only use the ranking; no separate head scale table)
+LayerNorm, attention, GELU, requantization and the linear rule y=((acc*M+2^23)>>24)+b are unchanged.
+Outputs: gpu_model.h, gpu_weights.c, int-reference-top3.txt, quant-report.json, model-int4.npz."""
+import argparse,json,math,sys,hashlib
+from pathlib import Path
+import numpy as np
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'gpt'))
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import quantize as Q
+from quantize_word import float_forward,top3
+
+def quant_linear4(W,b,s_in):
+    s=np.abs(W).max(1)/7.0;s[s==0]=1.0
+    Wq=np.clip(Q.rnd(W/s[:,None]),-7,7)
+    Mf=s*s_in*256*2**Q.SH;msh=0
+    while Q.rnd(Mf/2**msh).max()>65535: msh+=1
+    M16=Q.rnd(Mf/2**msh);M=Q.chk(M16<<msh,32,'M');bq=Q.chk(Q.rnd(b*256),16,'bias16')
+    return {'W':Wq.astype(np.int8),'M':M.astype(np.int64),'b':bq.astype(np.int64),'M16':M16,'msh':msh}
+
+def quantize4(P,cfg,calib,umax):
+    Qm={'cfg':cfg,'layers':[]};ln_in=1/32
+    for l in range(cfg['layers']):
+        p=lambda n:P[f'blocks.{l}.{n}']
+        g1,b1,g2,b2=p('ln1.weight'),p('ln1.bias'),p('ln2.weight'),p('ln2.bias')
+        sa,sg=Q.shift_for(calib[l][0]),Q.shift_for(calib[l][1])
+        Qm['layers'].append({'qkv':quant_linear4(p('qkv.weight')*g1[None],p('qkv.bias')+p('qkv.weight')@b1,ln_in),
+            'proj':quant_linear4(p('proj.weight'),p('proj.bias'),2**sa/256),
+            'fc':quant_linear4(p('fc.weight')*g2[None],p('fc.bias')+p('fc.weight')@b2,ln_in),
+            'fc2':quant_linear4(p('fc2.weight'),p('fc2.bias'),2**sg/256),'s_attn':sa,'s_gelu':sg})
+    E=P['wte.weight'];sE=np.abs(E).max(1)/7.0;sE[sE==0]=1.0
+    Qm['E']=np.clip(Q.rnd(E/sE[:,None]),-7,7).astype(np.int8)
+    full=sE*256*2**16;sh=0
+    while Q.rnd(full/2**sh).max()>32767: sh+=1
+    MEm=Q.rnd(full/2**sh);Qm['MEm']=MEm;Qm['ME_SHIFT']=sh;Qm['ME']=MEm<<sh
+    Q.chk(Qm['ME'],32,'ME');Qm['s_head']=Q.shift_for(umax)
+    Qm['G']=Q.chk(Q.rnd(P['lnf.weight']*256/32*2**8),16,'G');Qm['Bf']=Q.chk(Q.rnd(P['lnf.bias']*256),32,'Bf')
+    Qm['wpe']=Q.chk(Q.rnd(P['wpe.weight']*256),16,'wpe')
+    return Qm
+
+class WordInt4:
+    """same step() as quantize_word.WordInt; E holds INT4 values"""
+    def __init__(s,Qm):
+        s.Q=Qm;c=Qm['cfg'];s.d,s.h,s.L=c['d'],c['heads'],c['layers'];s.hd=s.d//s.h;s.EXP=np.array(Q.EXP,np.int64)
+        s.E=Qm['E'].astype(np.int64)
+    def reset(s,B): s.K=[np.zeros((B,0,s.d),np.int64) for _ in range(s.L)];s.V=[np.zeros((B,0,s.d),np.int64) for _ in range(s.L)]
+    def step(s,tok,pos):
+        Qm=s.Q;h=((s.E[tok]*Qm['ME'][tok][:,None]+2**15)>>16)+Qm['wpe'][pos];Q.chk(h,32,'embed');B=len(tok)
+        for l,lay in enumerate(Qm['layers']):
+            qkv=Q.linear(Q.ln_q(h),lay['qkv']);q,k,v=qkv[:,:s.d],qkv[:,s.d:2*s.d],qkv[:,2*s.d:]
+            ks=k>>3;Q.chk(ks,16,'k cache');Q.chk(v,16,'v cache')
+            s.K[l]=np.concatenate([s.K[l],ks[:,None]],1);s.V[l]=np.concatenate([s.V[l],v[:,None]],1)
+            qs=q>>3;o=np.zeros((B,s.d),np.int64)
+            for hh in range(s.h):
+                sl=slice(hh*s.hd,(hh+1)*s.hd);raw=(s.K[l][:,:,sl]*qs[:,None,sl]).sum(-1);Q.chk(raw,32,'score')
+                s8=raw>>4;dd=(s8.max(1,keepdims=True)-s8)>>4;e=s.EXP[np.minimum(dd,255)];tot=e.sum(1,keepdims=True)
+                p=(e*4096+(tot>>1))//tot;acc=(p[:,:,None]*s.V[l][:,:,sl]).sum(1);Q.chk(acc+2048,32,'attn');o[:,sl]=(acc+2048)>>12
+            h=h+Q.linear(Q.requant(o,lay['s_attn']),lay['proj']);Q.chk(h,32,'res')
+            h=h+Q.linear(Q.requant(Q.gelu_q(Q.linear(Q.ln_q(h),lay['fc'])),lay['s_gelu']),lay['fc2']);Q.chk(h,32,'res')
+        n=Q.ln_q(h);u=((n*Qm['G']+128)>>8)+Qm['Bf'];Q.chk(u,32,'u')
+        acc=Q.requant(u,Qm['s_head'])@s.E.T;Q.chk(acc,32,'head acc')
+        lg=acc*Qm['MEm'];Q.chk(lg,32,'logit')
+        return lg
+
+def pack4(W):
+    W=np.asarray(W,np.int64);R,K=W.shape;assert K%8==0
+    n=(W&15).reshape(R,K//8,8);words=np.zeros((R,K//8),np.uint64)
+    for l in range(8): words|=n[:,:,l].astype(np.uint64)<<np.uint64(4*l)
+    return words.reshape(-1).astype(np.uint32)
+
+def export(Qm,vocab,out,meta,ref_seqs,ref_top):
+    c=Qm['cfg'];ca=Q.c_array
+    o=['/* GENERATED by gpu_gpt2/quantize_word4.py - GPU GPT-2 v2 INT4 word model (packed for accel_mv). Do not edit. */','#include "gpu_model.h"']
+    h=['/* GENERATED */','#ifndef GPU_MODEL_H','#define GPU_MODEL_H','#include <stdint.h>','#define GPT_INT4 1',
+       f'#define GPT_D {c["d"]}',f'#define GPT_HEADS {c["heads"]}',f'#define GPT_LAYERS {c["layers"]}',f'#define GPT_FF {c["ff"]}',
+       f'#define GPT_CTX {c["ctx"]}',f'#define GPT_VOCAB {c["vocab"]}',f'#define GPT_SH {Q.SH}',f'#define GPT_S_HEAD {Qm["s_head"]}',
+       f'#define GPT_ME_SHIFT {Qm["ME_SHIFT"]}',f'#define GPT_MODEL_SHA "{meta["sha"][:16]}"',f'#define GPT_PARAMS {meta["params"]}',
+       'typedef struct { const uint32_t *W; const uint16_t *M; const int16_t *b; uint8_t msh; } gpt_lin_t;   /* W packed INT4 (8/word); M=M16<<msh */',
+       'typedef struct { gpt_lin_t qkv,proj,fc,fc2; uint8_t s_attn,s_gelu; } gpt_layer_t;',
+       'extern const gpt_layer_t gpt_layer[GPT_LAYERS];']
+    for l,lay in enumerate(Qm['layers']):
+        for t in ('qkv','proj','fc','fc2'):
+            q=lay[t];o+=[ca(f'l{l}_{t}_W','uint32_t',pack4(q['W'])),ca(f'l{l}_{t}_M','uint16_t',q['M16']),ca(f'l{l}_{t}_b','int16_t',q['b'])]
+    o.append('const gpt_layer_t gpt_layer[GPT_LAYERS]={'+','.join(
+        '{'+','.join(f"{{l{l}_{t}_W,l{l}_{t}_M,l{l}_{t}_b,{lay[t]['msh']}}}" for t in ('qkv','proj','fc','fc2'))+f",{lay['s_attn']},{lay['s_gelu']}}}" for l,lay in enumerate(Qm['layers']))+'};')
+    Ep=pack4(Qm['E']);o.append(ca('gpt_E','uint32_t',Ep));h.append(f'extern const uint32_t gpt_E[{Ep.size}];')
+    for name,ct,key in (('gpt_MEm','uint16_t','MEm'),('gpt_G','int16_t','G'),('gpt_Bf','int32_t','Bf'),('gpt_wpe','int16_t','wpe')):
+        o.append(ca(name,ct,Qm[key]));h.append(f'extern const {ct} {name}[{np.size(Qm[key])}];')
+    o.append(ca('gpt_exp','uint16_t',Q.EXP));o.append(ca('gpt_gelu','int16_t',Q.GELU))
+    h+=['extern const uint16_t gpt_exp[256];','extern const int16_t gpt_gelu[257];']
+    blob=b''.join(w.encode()+b'\0' for w in vocab)
+    o.append('const char gpt_vocab_text['+str(len(blob))+']={'+','.join(str(b) for b in blob)+'};')
+    h+=[f'extern const char gpt_vocab_text[{len(blob)}];   /* NUL-separated words in token order */','#endif','']
+    Path(out,'gpu_weights.c').write_text('\n'.join(o)+'\n');Path(out,'gpu_model.h').write_text('\n'.join(h))
+    with open(Path(out,'int-reference-top3.txt'),'w') as f:
+        for seq,tp in zip(ref_seqs,ref_top):
+            f.write(' '.join(map(str,seq))+' | '+' '.join(f'{a},{b},{c}' for a,b,c in tp)+'\n')
+    return len(blob)
+
+def evaluate(P,cfg,Qm,ev,L,n,seed):
+    r=np.random.default_rng(seed);starts=r.integers(0,len(ev)-L-1,n)
+    X=np.stack([ev[i:i+L] for i in starts]);Y=np.stack([ev[i+1:i+L+1] for i in starts])
+    lgf=float_forward(P,cfg,X)[0];m=WordInt4(Qm);m.reset(len(X));lgi=np.stack([m.step(X[:,t],t) for t in range(L)],1)
+    tf,ti=top3(lgf),top3(lgi);y3=Y[...,None];known=(Y!=1)&(Y!=0)
+    def acc(t):
+        h1=(t[...,:1]==y3).any(-1);h3=(t==y3).any(-1)
+        return {'top1':float(h1.mean()),'top3':float(h3.mean()),'top1_known':float(h1[known].mean()),'top3_known':float(h3[known].mean())}
+    return {'float':acc(tf),'int4':acc(ti),'same_top1':float((tf[...,0]==ti[...,0]).mean())},X,ti
+
+def main():
+    ap=argparse.ArgumentParser();ap.add_argument('run');ap.add_argument('--out',required=True);ap.add_argument('--windows',type=int,default=1500)
+    a=ap.parse_args();run=Path(a.run);out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
+    z=np.load(run/'model.npz');P={k:z[k].astype(np.float64) for k in z.files if not k.startswith('cfg_')}
+    cfg={k[4:]:int(z[k]) for k in z.files if k.startswith('cfg_')};vocab=json.loads((run/'vocab.json').read_text())
+    ev=np.load(run/'eval_tokens.npy');L=cfg['ctx'];r=np.random.default_rng(7)
+    starts=r.integers(0,len(ev)-L-1,2000);X=np.stack([ev[i:i+L] for i in starts])
+    _,st,umax=float_forward(P,cfg,X);calib=[[s[0],s[1]] for s in st]
+    Qm=quantize4(P,cfg,calib,umax)
+    rep={'cfg':cfg,'s_head':Qm['s_head'],'ME_SHIFT':Qm['ME_SHIFT'],'calib':calib}
+    for name in ('story','dialog'):
+        res,Xs,ti=evaluate(P,cfg,Qm,np.load(run/f'eval_{name}.npy'),L,a.windows,11 if name=='story' else 12);rep[name]=res
+        if name=='story': ref_seqs,ref_top=Xs[:32].tolist(),ti[:32].tolist()
+        else: ref_seqs+=Xs[:32].tolist();ref_top+=ti[:32].tolist()
+    flat={'E':Qm['E'],'MEm':Qm['MEm'],'G':Qm['G'],'Bf':Qm['Bf'],'wpe':Qm['wpe']}
+    for l,lay in enumerate(Qm['layers']):
+        for t in ('qkv','proj','fc','fc2'):
+            for k in 'WMb': flat[f'l{l}_{t}_{k}']=lay[t][k]
+    np.savez(out/'model-int4.npz',**flat);sha=hashlib.sha256((out/'model-int4.npz').read_bytes()).hexdigest()
+    nparams=int(sum(np.size(z[k]) for k in z.files if not k.startswith('cfg_')))
+    nb=export(Qm,vocab,out,{'sha':sha,'params':nparams},ref_seqs,ref_top)
+    wb=sum(lay[t]['W'].size//2+4*lay[t]['M'].size for lay in Qm['layers'] for t in ('qkv','proj','fc','fc2'))+Qm['E'].size//2+2*len(vocab)+2*Qm['wpe'].size+6*cfg['d']
+    rep.update({'params':nparams,'export_weight_bytes':int(wb),'vocab_text_bytes':nb,'int4_model_sha256':sha,
+                'provenance':'host numpy integer reference; held-out TinyStories and SODA windows (document-level split)'})
+    (out/'quant-report.json').write_text(json.dumps(rep,indent=2)+'\n')
+    print(json.dumps({k:rep[k] for k in ('story','dialog','export_weight_bytes','vocab_text_bytes','s_head','ME_SHIFT')},indent=1))
+
+if __name__=='__main__':main()

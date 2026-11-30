@@ -1,0 +1,40 @@
+# GPT calculator build. Same DVI/KYPD pins as icebreaker_display.pcf plus SPI flash.
+# iCEBreaker V1.1a: 12-bit DVI Pmod V1.1b on P1A/P1B (pinout reused from the user's verified
+# mac-performance-lab backend), Digilent PmodKYPD on P2 (pins from icebreaker-verilog-examples).
+set_io clk 35
+set_io rst_n 10
+set_io usb_rx 6
+set_io usb_tx 9
+set_io led_r_n 11
+set_io led_g_n 37
+set_io dvi_r[3] 4
+set_io dvi_r[2] 3
+set_io dvi_r[1] 2
+set_io dvi_r[0] 48
+set_io dvi_g[3] 47
+set_io dvi_g[2] 46
+set_io dvi_g[1] 45
+set_io dvi_g[0] 44
+set_io dvi_b[3] 43
+set_io dvi_b[2] 42
+set_io dvi_b[1] 36
+set_io dvi_b[0] 34
+set_io dvi_clk 38
+set_io dvi_hs 31
+set_io dvi_vs 28
+set_io dvi_de 32
+# PmodKYPD J1: 1 COL4, 2 COL3, 3 COL2, 4 COL1, 7 ROW4, 8 ROW3, 9 ROW2, 10 ROW1
+# iCEBreaker P2: 1=27 2=25 3=21 4=19 7=26 8=23 9=20 10=18
+set_io kypd_col[3] 27
+set_io kypd_col[2] 25
+set_io kypd_col[1] 21
+set_io kypd_col[0] 19
+set_io kypd_row[3] 26
+set_io kypd_row[2] 23
+set_io kypd_row[1] 20
+set_io kypd_row[0] 18
+# SPI flash (icebreaker-verilog-examples pcf: FLASH_SCK 15, FLASH_SSB 16, FLASH_IO0 14, FLASH_IO1 17)
+set_io flash_sck 15
+set_io flash_ssb 16
+set_io flash_mosi 14
+set_io flash_miso 17

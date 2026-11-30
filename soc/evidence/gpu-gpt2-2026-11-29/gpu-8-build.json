@@ -1,0 +1,34 @@
+{
+  "build": "GPU GPT-2 predictive text editor",
+  "resources": {
+    "ICESTORM_LC": "4891/5280",
+    "ICESTORM_RAM": "30/30",
+    "ICESTORM_DSP": "8/8",
+    "ICESTORM_PLL": "1/1",
+    "ICESTORM_SPRAM": "4/4"
+  },
+  "final_fmax_mhz": {
+    "pix_clk": 29.17,
+    "cpu_clk": 25.6
+  },
+  "bitstream_sha256": "8a0d0e43d25594a18ab85e72edfc74e1885e30a414a2987569556bb153412f8b",
+  "app_image_sha256": "407cb48308bee1a4ef227a784c808c8ccb45f36bc958fcb935c6a947673e513f",
+  "app_image_bytes": 113988,
+  "flash_offset": 1572864,
+  "source_sha256": {
+    "vendor/picorv32/picorv32.v": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+    "rtl/int8_dot.v": "b9e205580e496c019bccf1b3e134e4e221c1e71da19689cf38bad42ec2014f5e",
+    "rtl/accelerator.v": "0d5edc187ade49782651259bee2905de757257818791ef3a46bc47153f52cd25",
+    "rtl/spram128k.v": "db1a49aa7c4ed1ef2bd1b867756ffefb796448ebb14ad5acf0a82a969b77180c",
+    "rtl/soc.v": "18d4292b60a33d319fead512b794c16e68fdeb8ce5112ee75dfaf5063a538577",
+    "board/uart.v": "05e8dea300356e2aae47c70f8606d2e47b4e4cfab20d7ac585f7fdd475a1dc13",
+    "board/font8x8.v": "ef7bf3a27239bf2f86ab1f7902b9fabba5e3386fc58cb1baa90b75ae04173524",
+    "board/display.v": "aaab1775ab151d0ef3f2a74ca4dd69b167df49d869e222d7fa22dcfed8000eea",
+    "board/top_gpu.v": "6ed5075096b0afe3799192ea7675759e8d2747b4c094b5db5dc9afa60a144d10",
+    "board/icebreaker_gpu.pcf": "71d2d5815baee8d5b7fb4f352d2a0f5a02442a06da2be4af886bd8b789a567ab",
+    "firmware/gpu_gpt2/editor.c": "5d8a3f52737ba923ec946356a19e11910610ae64bedcf152178f49fcd674629c",
+    "firmware/gpu_gpt2/gpt_word.c": "db6310ba9d2fcbdfca5c36ca90f24ab3e620d2f57e8d25e2588891256f723d79",
+    "build/gpu/gpu_weights.c": "eaf3c9bfd0495d7cc35a69da3ead27606768a6cff273f7015c15707e91345ee3"
+  },
+  "provenance": "native C test + Yosys/nextpnr estimates; not a physical measurement"
+}

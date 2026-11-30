@@ -1,0 +1,12 @@
+build/gpu/app.elf  :
+section               size         addr
+.text                12264   1073741824
+.rodata             101696   1073754088
+.data                    8   1073855784
+.bss                 12680   1073855792
+.ebr                  5416         2048
+.riscv.attributes       42            0
+.comment                47            0
+Total               132153
+
+

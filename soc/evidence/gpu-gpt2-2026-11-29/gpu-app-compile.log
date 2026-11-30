@@ -1,0 +1,29 @@
+firmware/gpu_gpt2/editor.c: In function 'draw_status':
+firmware/gpu_gpt2/editor.c:203:2: warning: this 'while' clause does not guard... [-Wmisleading-indentation]
+  203 |  while(*t) b[o++]=*t++; uint32_t ms=last_cycles/12000u; o+=fmtu(b+o,ms); t=" ms/word  "; while(*t) b[o++]=*t++;
+      |  ^~~~~
+firmware/gpu_gpt2/editor.c:203:25: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'while'
+  203 |  while(*t) b[o++]=*t++; uint32_t ms=last_cycles/12000u; o+=fmtu(b+o,ms); t=" ms/word  "; while(*t) b[o++]=*t++;
+      |                         ^~~~~~~~
+firmware/gpt/rt.c: In function '__ashldi3':
+firmware/gpt/rt.c:32:2: warning: this 'else' clause does not guard... [-Wmisleading-indentation]
+   32 |  else if(b) { u.w.hi=(u.w.hi<<b)|(u.w.lo>>(32-b)); u.w.lo<<=b; } return u.ll; }
+      |  ^~~~
+firmware/gpt/rt.c:32:66: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'else'
+   32 |  else if(b) { u.w.hi=(u.w.hi<<b)|(u.w.lo>>(32-b)); u.w.lo<<=b; } return u.ll; }
+      |                                                                  ^~~~~~
+firmware/gpt/rt.c: In function '__lshrdi3':
+firmware/gpt/rt.c:34:2: warning: this 'else' clause does not guard... [-Wmisleading-indentation]
+   34 |  else if(b) { u.w.lo=(u.w.lo>>b)|(u.w.hi<<(32-b)); u.w.hi>>=b; } return u.ll; }
+      |  ^~~~
+firmware/gpt/rt.c:34:66: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'else'
+   34 |  else if(b) { u.w.lo=(u.w.lo>>b)|(u.w.hi<<(32-b)); u.w.hi>>=b; } return u.ll; }
+      |                                                                  ^~~~~~
+firmware/gpt/rt.c: In function '__ashrdi3':
+firmware/gpt/rt.c:36:2: warning: this 'else' clause does not guard... [-Wmisleading-indentation]
+   36 |  else if(b) { u.w.lo=(u.w.lo>>b)|(u.w.hi<<(32-b)); u.w.hi=(unsigned)((int)u.w.hi>>b); } return u.ll; }
+      |  ^~~~
+firmware/gpt/rt.c:36:89: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'else'
+   36 |  else if(b) { u.w.lo=(u.w.lo>>b)|(u.w.hi<<(32-b)); u.w.hi=(unsigned)((int)u.w.hi>>b); } return u.ll; }
+      |                                                                                         ^~~~~~
+~/.espressif/tools/riscv32-esp-elf/esp-14.2.0_20260121/riscv32-esp-elf/bin/../lib/gcc/riscv32-esp-elf/14.2.0/../../../../riscv32-esp-elf/bin/ld: warning: build/gpu/app.elf has a LOAD segment with RWX permissions

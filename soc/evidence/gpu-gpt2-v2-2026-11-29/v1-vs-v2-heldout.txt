@@ -1,0 +1,4 @@
+v1 story: top-3 real-word hits 0.5631 on v2-known targets (v1 vocabulary covers 0.9706 of them)
+v1 dialog: top-3 real-word hits 0.2533 on v2-known targets (v1 vocabulary covers 0.8734 of them)
+v2 story: top-3 0.5530 on known targets (INT4 integer reference, same windows)
+v2 dialog: top-3 0.5043 on known targets (INT4 integer reference, same windows)

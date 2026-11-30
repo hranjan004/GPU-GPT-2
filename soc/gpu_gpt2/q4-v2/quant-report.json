@@ -1,0 +1,57 @@
+{
+  "cfg": {
+    "d": 64,
+    "heads": 4,
+    "layers": 2,
+    "ff": 128,
+    "ctx": 16,
+    "vocab": 1536
+  },
+  "s_head": 5,
+  "ME_SHIFT": 7,
+  "calib": [
+    [
+      1.8176229688882237,
+      4.232379079547998
+    ],
+    [
+      2.790643784832689,
+      5.007994845925588
+    ]
+  ],
+  "story": {
+    "float": {
+      "top1": 0.36233333333333334,
+      "top3": 0.551875,
+      "top1_known": 0.353882394773101,
+      "top3_known": 0.541179607982577
+    },
+    "int4": {
+      "top1": 0.372375,
+      "top3": 0.56125,
+      "top1_known": 0.3689052846793191,
+      "top3_known": 0.5529579092404107
+    },
+    "same_top1": 0.6974583333333333
+  },
+  "dialog": {
+    "float": {
+      "top1": 0.3182083333333333,
+      "top3": 0.5005833333333334,
+      "top1_known": 0.3094342960767836,
+      "top3_known": 0.48653191207041446
+    },
+    "int4": {
+      "top1": 0.328125,
+      "top3": 0.5115416666666667,
+      "top1_known": 0.3251360077845106,
+      "top3_known": 0.5043124419478968
+    },
+    "same_top1": 0.640875
+  },
+  "params": 166400,
+  "export_weight_bytes": 91008,
+  "vocab_text_bytes": 9853,
+  "int4_model_sha256": "61a2197eeb535c2cb66e8a43efb5c3b266f354f00f181bd6febc5438203b49c8",
+  "provenance": "host numpy integer reference; held-out TinyStories and SODA windows (document-level split)"
+}

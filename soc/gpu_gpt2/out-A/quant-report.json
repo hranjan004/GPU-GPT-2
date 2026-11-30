@@ -1,0 +1,37 @@
+{
+  "cfg": {
+    "d": 64,
+    "heads": 4,
+    "layers": 1,
+    "ff": 128,
+    "ctx": 16,
+    "vocab": 768
+  },
+  "params": 83776,
+  "windows": 2000,
+  "positions": 32000,
+  "s_head": 5,
+  "calib": [
+    [
+      1.86588316592573,
+      4.346974527645274
+    ]
+  ],
+  "float": {
+    "top1": 0.4016875,
+    "top3": 0.602625,
+    "top1_known_target": 0.39090160559901194,
+    "top3_known_target": 0.5834019486757239
+  },
+  "int8": {
+    "top1": 0.401,
+    "top3": 0.6013125,
+    "top1_known_target": 0.39169068203650337,
+    "top3_known_target": 0.584774255523535
+  },
+  "int8_vs_float_same_top1": 0.92790625,
+  "int8_vs_float_same_top3_set": 0.79928125,
+  "export_weight_bytes": 94080,
+  "int8_model_sha256": "4eb5027267902fd90214a047b98649dd126457b7c354c8618bcc6ddb8b877794",
+  "provenance": "host numpy; held-out TinyStories windows (story-level split)"
+}

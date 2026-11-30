@@ -1,0 +1,7 @@
+# Verified against iCEBreaker V1.1a schematic and 12-bit DVI V1.1b.
+set_io clk 35
+set_io rst_n 10
+set_io usb_rx 6
+set_io usb_tx 9
+set_io led_r_n 11
+set_io led_g_n 37

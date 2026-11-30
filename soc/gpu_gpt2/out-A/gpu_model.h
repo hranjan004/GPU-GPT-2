@@ -1,0 +1,28 @@
+/* GENERATED */
+#ifndef GPU_MODEL_H
+#define GPU_MODEL_H
+#include <stdint.h>
+#define GPT_D 64
+#define GPT_HEADS 4
+#define GPT_LAYERS 1
+#define GPT_FF 128
+#define GPT_CTX 16
+#define GPT_VOCAB 768
+#define GPT_SH 24
+#define GPT_S_HEAD 5
+#define GPT_MODEL_SHA "4eb5027267902fd9"
+#define GPT_PARAMS 83776
+typedef struct { const int8_t *W; const int32_t *M,*b; } gpt_lin_t;
+typedef struct { gpt_lin_t qkv,proj,fc,fc2; uint8_t s_attn,s_gelu; } gpt_layer_t;
+extern const gpt_layer_t gpt_layer[GPT_LAYERS];
+extern const int8_t gpt_E[49152];
+extern const int32_t gpt_ME[768];
+extern const int32_t gpt_MH[768];
+extern const int16_t gpt_G[64];
+extern const int32_t gpt_Bf[64];
+extern const int16_t gpt_wpe[1024];
+extern const uint16_t gpt_exp[256];
+extern const int16_t gpt_gelu[257];
+extern const char gpt_vocab_text[4408];
+extern const uint16_t gpt_vocab_off[768];
+#endif

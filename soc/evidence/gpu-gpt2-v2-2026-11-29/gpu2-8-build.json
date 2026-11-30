@@ -1,0 +1,36 @@
+{
+  "build": "GPU GPT-2 v2 predictive text editor (INT4 MATVEC engine)",
+  "resources": {
+    "ICESTORM_LC": "4757/5280",
+    "ICESTORM_RAM": "30/30",
+    "ICESTORM_DSP": "8/8",
+    "ICESTORM_PLL": "1/1",
+    "ICESTORM_SPRAM": "4/4"
+  },
+  "final_fmax_mhz": {
+    "pix_clk": 27.75,
+    "cpu_clk": 23.54
+  },
+  "bitstream_sha256": "d3a5ea8b71bdb84cb04cc9872d7a18c3aa1aa31912351b4abd3b0e2fc44f99fb",
+  "app_image_sha256": "125d9d746afffeb3d96228986b0be5c3e89e71abc649d7432dddb7428a71e34e",
+  "app_image_bytes": 115412,
+  "flash_offset": 1572864,
+  "source_sha256": {
+    "vendor/picorv32/picorv32.v": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+    "rtl/int8_dot.v": "b9e205580e496c019bccf1b3e134e4e221c1e71da19689cf38bad42ec2014f5e",
+    "rtl/accelerator.v": "0d5edc187ade49782651259bee2905de757257818791ef3a46bc47153f52cd25",
+    "rtl/accel_mv.v": "de3a0ca77b4ab3025fa8e5bf62c51e104cc48326ab88b564f931cb6a190b8630",
+    "rtl/spram128k.v": "db1a49aa7c4ed1ef2bd1b867756ffefb796448ebb14ad5acf0a82a969b77180c",
+    "rtl/soc.v": "781ae65f5219014a70016883bd7244d18cef01e1ed67442ad674c8fbd9c1d1d8",
+    "board/uart.v": "05e8dea300356e2aae47c70f8606d2e47b4e4cfab20d7ac585f7fdd475a1dc13",
+    "board/font8x8.v": "ef7bf3a27239bf2f86ab1f7902b9fabba5e3386fc58cb1baa90b75ae04173524",
+    "board/display.v": "aaab1775ab151d0ef3f2a74ca4dd69b167df49d869e222d7fa22dcfed8000eea",
+    "board/top_gpu2.v": "73e9b82e213d3d01638345a9183159ea6d558648b42e6b40f86db0740a87042e",
+    "board/icebreaker_gpu.pcf": "71d2d5815baee8d5b7fb4f352d2a0f5a02442a06da2be4af886bd8b789a567ab",
+    "firmware/gpu_gpt2/editor.c": "aba432357f344937374cfe2c4cd4da1766a4fb1d218d37800893398a9aa76fe0",
+    "firmware/gpu_gpt2/gpt_word4.c": "e7ec1df52c809f0b96e6ebfc5447b4188234d0236402a42a868f5c625f1c8b9e",
+    "firmware/gpu_gpt2/app_gpu.ld": "53dcb796578ebc01712faac99de1415d28d3c652b4b7d9faa4819e9ee71c628f",
+    "build/gpu2/gpu_weights.c": "b5d66feebb5ba42c6d167390b30ea3a3901641b7ab0ab25bf1a6428bc9056ad4"
+  },
+  "provenance": "native C test + Yosys/nextpnr estimates; not a physical measurement"
+}

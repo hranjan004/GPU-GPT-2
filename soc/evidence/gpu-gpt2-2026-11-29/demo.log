@@ -1,0 +1,20 @@
+02-typing-o                        suggestions: once|one|o
+03-pick-once                       suggestions: upon|there|,
+04-ubtn-upon                       suggestions: a|time|an
+05-ubtn-a                          suggestions: time|small|little
+06-ubtn-time                       suggestions: ,|there|in
+07-comma-then-there                suggestions: was|were|lived
+08-ubtn-was-a                      suggestions: little|big|boy
+09-typing-lit                      suggestions: little|lit
+10-pick-little                     suggestions: girl|boy|dog
+11-ubtn-girl                       suggestions: named|called|.
+12-typing-unknown-word             suggestions: zork
+13-space-commits-literal           suggestions: who|.|named
+14-backspace-deletes-word          suggestions: named|called|.
+15-ubtn-named                      suggestions: lily|sue|lucy
+16-typing-li                       suggestions: lily|lila|li
+17-joystick-up-to-suggestions-click suggestions: .|who|and
+18-sentence-end                    suggestions: she|lily|one
+19-keyboard-nav-click-letter       suggestions: anna|amy|also
+20-keep-writing                    suggestions: play|dance|draw
+done
